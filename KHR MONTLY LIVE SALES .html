@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<title>KHR CHEMICALS - LIVE SALES SYSTEM</title>
+
+<style>
+:root{
+ --bg:#08111f;--panel:#111e30;--panel2:#192a40;
+ --line:#2b405a;--text:#edf4ff;--muted:#9aacc4;
+ --blue:#347ff0;--cyan:#22d3ee;--green:#20bd82;--red:#e34d5b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:15px Arial,system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:10px;padding:12px 16px;
+ background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:12px;background:#091525;
+ color:white;border:1px solid var(--line);border-radius:9px}
+label{display:block;margin:12px 0 6px;color:var(--muted);font-size:13px}
+h1{font-size:22px;margin:0}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:15px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+.wrap{max-width:1400px;margin:auto;padding:16px}
+.login{max-width:420px;margin:8vh auto;background:var(--panel);
+ border:1px solid var(--line);border-radius:20px;padding:25px}
+.logo{height:52px;width:52px;border-radius:15px;
+ display:grid;place-items:center;background:linear-gradient(135deg,#347ff0,#22d3ee);
+ color:#071525;font-weight:900;font-size:20px;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:12px;padding:15px;background:var(--panel);
+ border:1px solid var(--line);border-radius:15px;margin-bottom:15px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .logo{margin:0}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:15px}
+.side,.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.side{padding:10px;height:max-content;position:sticky;top:10px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{background:transparent;color:var(--muted);text-align:left}
+.nav button.active,.nav button:hover{background:#1e3858;color:white}
+.panel{padding:17px;margin-bottom:14px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{padding:15px}
+.stat span{font-size:13px;color:var(--muted)}
+.stat strong{display:block;font-size:24px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.secondary{background:#30445d}
+.danger{background:#a83240}
+.notice{background:#142a42;border:1px solid #2b5274;
+ border-radius:10px;padding:12px;color:#c9def4;font-size:13px;line-height:1.5;margin:12px 0}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+td,th{padding:11px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--muted)}
+.section{display:none}
+.section.active{display:block}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+ background:#193451;border:1px solid #416385;border-radius:12px;
+ padding:12px 18px;z-index:20;max-width:90%;box-shadow:0 8px 30px #0008}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .side{position:static}
+ .nav{display:grid;grid-template-columns:repeat(3,1fr)}
+ .nav button{text-align:center;font-size:12px;padding:10px 4px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+ .wrap{padding:9px}.panel{padding:12px}
+ .grid{grid-template-columns:1fr}.full{grid-column:auto}
+ .stat{padding:12px}.stat strong{font-size:20px}
+ .login{margin:4vh 8px;padding:20px}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<!-- LOGIN -->
+<section id="loginView" class="login">
+ <div class="logo">KHR</div>
+ <h1>KHR CHEMICALS</h1>
+ <p class="muted">LIVE SALES MANAGEMENT SYSTEM</p>
+ <div class="notice">Administrator and Sales Booker Login</div>
+ <form id="loginForm">
+  <label>Email Address</label>
+  <input id="email" type="email" required autocomplete="username">
+  <label>Password</label>
+  <input id="password" type="password" required autocomplete="current-password">
+  <div class="actions">
+   <button id="loginBtn" type="submit" style="width:100%">SIGN IN</button>
+  </div>
+ </form>
+ <p id="loginError" class="small"></p>
+</section>
+
+<!-- APPLICATION -->
+<main id="appView" class="hidden">
+
+<header class="top">
+ <div class="brand">
+  <div class="logo">KHR</div>
+  <div>
+   <h1>KHR CHEMICALS</h1>
+   <div class="small">LIVE SALES SYSTEM V1.0</div>
+  </div>
+ </div>
+ <div>
+  <b id="userName">User</b>
+  <div class="small" id="userRole"></div>
+ </div>
+ <button class="secondary" id="logoutBtn">LOGOUT</button>
+</header>
+
+<div class="layout">
+
+<aside class="side">
+ <div class="nav" id="navigation">
+  <button class="active" data-page="dashboard">▦ Dashboard</button>
+  <button data-page="sales">＋ New Sale</button>
+  <button data-page="orders">▤ Orders</button>
+  <button data-page="customers">♙ Customers</button>
+  <button data-page="attendance">◷ Attendance</button>
+  <button data-page="gps">⌖ GPS Location</button>
+  <button data-page="products">▣ Products</button>
+  <button data-page="team" class="adminOnly">♧ Sales Team</button>
+  <button data-page="expenses" class="adminOnly">₨ Expenses</button>
+ </div>
+</aside>
+
+<div>
+
+<!-- DASHBOARD -->
+<section id="page-dashboard" class="section active">
+ <div class="stats">
+  <div class="stat"><span>Sales Records</span><strong id="salesCount">0</strong></div>
+  <div class="stat"><span>Total Sales</span><strong id="salesAmount">Rs 0</strong></div>
+  <div class="stat"><span>Total Orders</span><strong id="ordersCount">0</strong></div>
+  <div class="stat"><span>Customers</span><strong id="customersCount">0</strong></div>
+ </div>
+ <div class="panel">
+  <h2>Business Dashboard</h2>
+  <p class="muted" id="dashboardMessage">Loading records...</p>
+  <button class="secondary" id="refreshBtn">REFRESH DATA</button>
+ </div>
+ <div class="panel">
+  <h2>Recent Sales</h2>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th></tr></thead>
+    <tbody id="recentSales"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- SALES -->
+<section id="page-sales" class="section">
+ <div class="panel">
+  <h2>New Sale</h2>
+  <div class="notice adminOnly">
+   Current Firestore Rules allow Sales Bookers to create sales.
+   Admin can view sales records.
+  </div>
+  <form id="saleForm" class="grid bookerOnly">
+   <div><label>Customer Name</label><input id="saleCustomer" required></div>
+   <div><label>Phone</label><input id="salePhone"></div>
+   <div><label>Product</label><input id="saleProduct" value="Washing Powder" required></div>
+   <div><label>Quantity (Packs)</label><input id="saleQty" type="number" min="1" required></div>
+   <div><label>Rate (Rs)</label><input id="saleRate" type="number" min="0" value="350" required></div>
+   <div><label>Payment</label>
+    <select id="salePayment"><option>Paid</option><option>Unpaid</option><option>Partial</option></select>
+   </div>
+   <div class="full"><label>Notes</label><textarea id="saleNotes"></textarea></div>
+   <div class="full">
+    <div class="notice">Total: <b id="saleTotal">Rs 0</b></div>
+    <button type="submit">SAVE SALE</button>
+   </div>
+  </form>
+ </div>
+</section>
+
+<!-- ORDERS -->
+<section id="page-orders" class="section">
+ <div class="panel">
+  <h2>Create Order</h2>
+  <form id="orderForm" class="grid bookerOnly">
+   <div><label>Customer Name</label><input id="orderCustomer" required></div>
+   <div><label>Phone</label><input id="orderPhone"></div>
+   <div><label>Product</label><input id="orderProduct" value="Washing Powder" required></div>
+   <div><label>Quantity</label><input id="orderQty" type="number" min="1" required></div>
+   <div><label>Rate (Rs)</label><input id="orderRate" type="number" value="350" min="0" required></div>
+   <div><label>Status</label>
+    <select id="orderStatus"><option>Pending</option><option>Confirmed</option><option>Delivered</option><option>Cancelled</option></select>
+   </div>
+   <div class="full"><label>Notes</label><textarea id="orderNotes"></textarea></div>
+   <div class="full"><button type="submit">SAVE ORDER</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <h2>Orders List</h2>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+   <tbody id="ordersTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="page-customers" class="section">
+ <div class="panel">
+  <h2>Add Customer</h2>
+  <form id="customerForm" class="grid bookerOnly">
+   <div><label>Name</label><input id="customerName" required></div>
+   <div><label>Phone</label><input id="customerPhone"></div>
+   <div class="full"><label>Address / Area</label><textarea id="customerAddress"></textarea></div>
+   <div class="full"><button type="submit">SAVE CUSTOMER</button></div>
+  </form>
+  <p class="small adminOnly">Admin can view customer records. New customer creation is assigned to Sales Bookers under the current security rules.</p>
+ </div>
+ <div class="panel">
+  <h2>Customer Records</h2>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Date</th></tr></thead>
+   <tbody id="customersTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="page-attendance" class="section">
+ <div class="panel">
+  <h2>Daily Attendance</h2>
+  <p class="muted">Allow location permission if you want to attach GPS to attendance.</p>
+  <div class="actions bookerOnly">
+   <button id="checkInBtn">CHECK IN</button>
+   <button class="secondary" id="checkOutBtn">CHECK OUT</button>
+  </div>
+  <p id="attendanceStatus" class="small"></p>
+ </div>
+ <div class="panel">
+  <h2>Attendance Records</h2>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Date</th><th>Check In</th><th>Check Out</th><th>User</th></tr></thead>
+   <tbody id="attendanceTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- GPS -->
+<section id="page-gps" class="section">
+ <div class="panel">
+  <h2>Live GPS Location</h2>
+  <div class="notice">GPS requires browser permission. Keep the app open while sharing. Background tracking may stop when the app is closed.</div>
+  <div class="actions bookerOnly">
+   <button id="startGpsBtn">START LIVE GPS</button>
+   <button class="danger" id="stopGpsBtn">STOP GPS</button>
+  </div>
+  <p id="gpsStatus" class="small">GPS not started.</p>
+  <p id="gpsCoords"></p>
+ </div>
+ <div class="panel adminOnly">
+  <h2>Team Locations</h2>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Sales Booker</th><th>Latitude</th><th>Longitude</th><th>Updated</th></tr></thead>
+   <tbody id="locationsTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="page-products" class="section">
+ <div class="panel">
+  <h2>Products</h2>
+  <form id="productForm" class="grid adminOnly">
+   <div><label>Product Name</label><input id="productName" required></div>
+   <div><label>Sale Rate (Rs)</label><input id="productRate" type="number" min="0" required></div>
+   <div class="full"><button type="submit">ADD PRODUCT</button></div>
+  </form>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Product</th><th>Rate</th><th>Status</th></tr></thead>
+   <tbody id="productsTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- TEAM -->
+<section id="page-team" class="section adminOnly">
+ <div class="panel">
+  <h2>Sales Team</h2>
+  <div class="notice">
+   To add a Sales Booker: first create their account in Firebase Authentication → Add user.
+   Then create Firestore → users document using the exact Authentication UID as Document ID.
+   Required fields: role = salesbooker (String), active = true (Boolean), name and email.
+   Never allow a Sales Booker to choose their own role.
+  </div>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>UID</th></tr></thead>
+   <tbody id="teamTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- EXPENSES -->
+<section id="page-expenses" class="section adminOnly">
+ <div class="panel">
+  <h2>Add Expense</h2>
+  <form id="expenseForm" class="grid">
+   <div><label>Expense Title</label><input id="expenseTitle" required></div>
+   <div><label>Amount (Rs)</label><input id="expenseAmount" type="number" min="0" required></div>
+   <div><label>Category</label>
+    <select id="expenseCategory"><option>Fuel</option><option>Salary</option><option>Rent</option><option>Office</option><option>Other</option></select>
+   </div>
+   <div><label>Date</label><input id="expenseDate" type="date" required></div>
+   <div class="full"><label>Notes</label><textarea id="expenseNotes"></textarea></div>
+   <div class="full"><button type="submit">SAVE EXPENSE</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <h2>Expense Records</h2>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th></tr></thead>
+   <tbody id="expensesTable"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<p class="small" id="connectionStatus">Connecting to Firebase...</p>
+</div>
+</div>
+</main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+import {initializeApp} from
+ "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+ getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+ getFirestore,doc,getDoc,collection,addDoc,setDoc,getDocs,
+ query,where,limit,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* YOUR FIREBASE CONFIGURATION */
+const firebaseConfig={
+ apiKey:"AIzaSyBfGgP92weZXPjxDRyAnWOPHFFSRJgpmdQ",
+ authDomain:"khr-chemicals-erp-73cec.firebaseapp.com",
+ projectId:"khr-chemicals-erp-73cec",
+ storageBucket:"khr-chemicals-erp-73cec.firebasestorage.app",
+ messagingSenderId:"109619408667",
+ appId:"1:109619408667:web:800a9f77987f42b29eadbe",
+ measurementId:"G-DBKYBSW22P"
+};
+
+const firebaseApp=initializeApp(firebaseConfig);
+const auth=getAuth(firebaseApp);
+const db=getFirestore(firebaseApp);
+
+let currentUser=null;
+let profile=null;
+let gpsWatch=null;
+
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:2});
+
+$("expenseDate").value=today();
+
+function toast(msg){
+ $("toast").textContent=msg;
+ $("toast").classList.remove("hidden");
+ setTimeout(()=>$("toast").classList.add("hidden"),3500);
+}
+function errorMessage(e){
+ console.error(e);
+ toast(e.message||"Firebase error. Check internet and Firestore Rules.");
+}
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function admin(){return profile?.role==="admin";}
+function userName(){return profile?.name||profile?.Name||currentUser?.email||"User";}
+
+function showPage(page){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ $("page-"+page)?.classList.add("active");
+ document.querySelectorAll("#navigation button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ loadPage(page).catch(errorMessage);
+}
+
+document.querySelectorAll("#navigation button").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+function applyRole(){
+ $("userName").textContent=userName();
+ $("userRole").textContent=admin()?"Administrator":"Sales Booker";
+
+ document.querySelectorAll(".adminOnly").forEach(el=>{
+  el.classList.toggle("hidden",!admin());
+ });
+ document.querySelectorAll(".bookerOnly").forEach(el=>{
+  el.classList.toggle("hidden",admin());
+ });
+}
+
+/* LOGIN */
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ $("loginBtn").disabled=true;
+ $("loginError").textContent="";
+ try{
+  await signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+ }catch(err){
+  $("loginError").textContent=err.message;
+ }finally{
+  $("loginBtn").disabled=false;
+ }
+});
+
+$("logoutBtn").onclick=async()=>{
+ if(gpsWatch!==null){
+  navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch=null;
+ }
+ await signOut(auth);
+};
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){
+  $("appView").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  return;
+ }
+ try{
+  const userDoc=await getDoc(doc(db,"users",user.uid));
+  if(!userDoc.exists())throw new Error("Firestore users profile not found for this UID.");
+  profile=userDoc.data();
+
+  if(profile.active!==true)throw new Error("Your account is inactive. Contact Admin.");
+  if(!["admin","salesbooker"].includes(profile.role))
+   throw new Error("Invalid role in Firestore users document.");
+
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("connectionStatus").textContent="Firebase connected · "+user.email;
+  applyRole();
+  showPage("dashboard");
+ }catch(err){
+  toast(err.message);
+  await signOut(auth);
+ }
+});
+
+/* DATA HELPERS */
+async function getRecords(name,ownerField="userId"){
+ const ref=collection(db,name);
+ let q;
+ if(admin()){
+  q=query(ref,limit(100));
+ }else{
+  q=query(ref,where(ownerField,"==",currentUser.uid),limit(100));
+ }
+ const snap=await getDocs(q);
+ return snap.docs.map(d=>({id:d.id,...d.data()}));
+}
+function dateValue(x){return x.date||x.createdAt?.toDate?.().toLocaleDateString()||"-";}
+function fillTable(id,items,html,columns){
+ $(id).innerHTML=items.length?
+  items.map(html).join(""):`<tr><td colspan="${columns}" class="muted">No records found.</td></tr>`;
+}
+
+/* DASHBOARD */
+async function loadDashboard(){
+ const [sales,orders,customers]=await Promise.all([
+  getRecords("sales"),
+  getRecords("orders"),
+  getRecords("customers","createdBy")
+ ]);
+
+ $("salesCount").textContent=sales.length;
+ $("salesAmount").textContent=money(sales.reduce((a,x)=>a+(Number(x.total)||0),0));
+ $("ordersCount").textContent=orders.length;
+ $("customersCount").textContent=customers.length;
+
+ $("dashboardMessage").textContent=admin()?
+  "Showing available business records for all users.":
+  "Showing your own sales, orders and customer records.";
+
+ fillTable("recentSales",sales.slice(0,10),x=>`
+  <tr>
+   <td>${esc(dateValue(x))}</td>
+   <td>${esc(x.customerName)}</td>
+   <td>${esc(x.product)}</td>
+   <td>${esc(x.quantity)}</td>
+   <td>${money(x.total)}</td>
+  </tr>`,5);
+}
+
+/* SALES */
+function calculateSale(){
+ const total=(Number($("saleQty").value)||0)*(Number($("saleRate").value)||0);
+ $("saleTotal").textContent=money(total);
+}
+$("saleQty").addEventListener("input",calculateSale);
+$("saleRate").addEventListener("input",calculateSale);
+
+$("saleForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  const qty=Number($("saleQty").value);
+  const rate=Number($("saleRate").value);
+  await addDoc(collection(db,"sales"),{
+   customerName:$("saleCustomer").value.trim(),
+   phone:$("salePhone").value.trim(),
+   product:$("saleProduct").value.trim(),
+   quantity:qty,rate,total:qty*rate,
+   paymentStatus:$("salePayment").value,
+   notes:$("saleNotes").value.trim(),
+   userId:currentUser.uid,
+   userName:userName(),
+   date:today(),
+   createdAt:serverTimestamp()
+  });
+  e.target.reset();
+  $("saleProduct").value="Washing Powder";
+  $("saleRate").value=350;
+  calculateSale();
+  toast("Sale saved successfully.");
+  showPage("dashboard");
+ }catch(err){errorMessage(err);}
+});
+
+/* ORDERS */
+$("orderForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  const qty=Number($("orderQty").value);
+  const rate=Number($("orderRate").value);
+  await addDoc(collection(db,"orders"),{
+   customerName:$("orderCustomer").value.trim(),
+   phone:$("orderPhone").value.trim(),
+   product:$("orderProduct").value.trim(),
+   quantity:qty,rate,total:qty*rate,
+   status:$("orderStatus").value,
+   notes:$("orderNotes").value.trim(),
+   userId:currentUser.uid,
+   date:today(),createdAt:serverTimestamp()
+  });
+  e.target.reset();
+  $("orderProduct").value="Washing Powder";
+  $("orderRate").value=350;
+  toast("Order saved.");
+  loadPage("orders");
+ }catch(err){errorMessage(err);}
+});
+
+/* CUSTOMERS */
+$("customerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  await addDoc(collection(db,"customers"),{
+   name:$("customerName").value.trim(),
+   phone:$("customerPhone").value.trim(),
+   address:$("customerAddress").value.trim(),
+   createdBy:currentUser.uid,
+   date:today(),createdAt:serverTimestamp()
+  });
+  e.target.reset();
+  toast("Customer saved.");
+  loadPage("customers");
+ }catch(err){errorMessage(err);}
+});
+
+/* ATTENDANCE
+   Separate document for check-in and check-out because current rules
+   permit Sales Bookers to create attendance records, not update them.
+*/
+async function attendance(action){
+ try{
+  let gps={};
+  if(navigator.geolocation){
+   gps=await new Promise(resolve=>{
+    navigator.geolocation.getCurrentPosition(
+     p=>resolve({latitude:p.coords.latitude,longitude:p.coords.longitude}),
+     ()=>resolve({}),{enableHighAccuracy:true,timeout:8000}
+    );
+   });
+  }
+  const id=currentUser.uid+"_"+today()+"_"+action;
+  await setDoc(doc(db,"attendance",id),{
+   userId:currentUser.uid,
+   date:today(),
+   action,
+   time:new Date().toISOString(),
+   ...gps,
+   createdAt:serverTimestamp()
+  });
+  $("attendanceStatus").textContent=action==="checkIn"?
+   "Check-in saved.":"Check-out saved.";
+  toast("Attendance recorded.");
+  loadPage("attendance");
+ }catch(err){errorMessage(err);}
+}
+$("checkInBtn").onclick=()=>attendance("checkIn");
+$("checkOutBtn").onclick=()=>attendance("checkOut");
+
+/* GPS */
+$("startGpsBtn").onclick=()=>{
+ if(!navigator.geolocation){toast("GPS not supported.");return;}
+ if(gpsWatch!==null)return;
+
+ $("gpsStatus").textContent="Waiting for GPS permission...";
+ gpsWatch=navigator.geolocation.watchPosition(async p=>{
+  const lat=p.coords.latitude;
+  const lng=p.coords.longitude;
+  $("gpsCoords").textContent=
+   "Latitude: "+lat.toFixed(6)+" | Longitude: "+lng.toFixed(6);
+  $("gpsStatus").textContent="GPS active · "+new Date().toLocaleTimeString();
+
+  try{
+   await setDoc(doc(db,"locations",currentUser.uid),{
+    userId:currentUser.uid,
+    userName:userName(),
+    latitude:lat,longitude:lng,
+    accuracy:p.coords.accuracy,
+    updatedAt:serverTimestamp()
+   },{merge:true});
+  }catch(err){
+   $("gpsStatus").textContent="GPS upload failed: "+err.message;
+  }
+ },err=>{
+  $("gpsStatus").textContent="GPS error: "+err.message;
+  gpsWatch=null;
+ },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+};
+
+$("stopGpsBtn").onclick=()=>{
+ if(gpsWatch!==null){
+  navigator.geolocation.clearWatch(gpsWatch);
+  gpsWatch=null;
+ }
+ $("gpsStatus").textContent="GPS sharing stopped.";
+};
+
+/* PRODUCTS */
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  await addDoc(collection(db,"products"),{
+   name:$("productName").value.trim(),
+   price:Number($("productRate").value),
+   active:true,createdAt:serverTimestamp()
+  });
+  e.target.reset();
+  toast("Product added.");
+  loadPage("products");
+ }catch(err){errorMessage(err);}
+});
+
+/* EXPENSES */
+$("expenseForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  await addDoc(collection(db,"expenses"),{
+   title:$("expenseTitle").value.trim(),
+   amount:Number($("expenseAmount").value),
+   category:$("expenseCategory").value,
+   date:$("expenseDate").value,
+   notes:$("expenseNotes").value.trim(),
+   createdBy:currentUser.uid,
+   createdAt:serverTimestamp()
+  });
+  e.target.reset();
+  $("expenseDate").value=today();
+  toast("Expense saved.");
+  loadPage("expenses");
+ }catch(err){errorMessage(err);}
+});
+
+/* PAGE LOADER */
+async function loadPage(page){
+ if(!currentUser)return;
+
+ if(page==="dashboard")await loadDashboard();
+
+ if(page==="orders"){
+  const a=await getRecords("orders");
+  fillTable("ordersTable",a,x=>`
+   <tr><td>${esc(dateValue(x))}</td><td>${esc(x.customerName)}</td>
+   <td>${esc(x.product)}</td><td>${esc(x.quantity)}</td>
+   <td>${money(x.total)}</td><td>${esc(x.status)}</td></tr>`,6);
+ }
+
+ if(page==="customers"){
+  const a=await getRecords("customers","createdBy");
+  fillTable("customersTable",a,x=>`
+   <tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td>
+   <td>${esc(x.address)}</td><td>${esc(dateValue(x))}</td></tr>`,4);
+ }
+
+ if(page==="attendance"){
+  const a=await getRecords("attendance");
+  fillTable("attendanceTable",a,x=>`
+   <tr><td>${esc(x.date)}</td><td>${esc(x.action==="checkIn"?x.time:"-")}</td>
+   <td>${esc(x.action==="checkOut"?x.time:"-")}</td>
+   <td>${esc(x.userId)}</td></tr>`,4);
+ }
+
+ if(page==="products"){
+  const snap=await getDocs(query(collection(db,"products"),limit(100)));
+  const a=snap.docs.map(d=>d.data());
+  fillTable("productsTable",a,x=>`
+   <tr><td>${esc(x.name)}</td><td>${money(x.price)}</td>
+   <td>${x.active===false?"Inactive":"Active"}</td></tr>`,3);
+ }
+
+ if(page==="team"&&admin()){
+  const snap=await getDocs(query(collection(db,"users"),limit(100)));
+  const a=snap.docs.map(d=>({uid:d.id,...d.data()}));
+  fillTable("teamTable",a,x=>`
+   <tr><td>${esc(x.name||x.Name)}</td>
+   <td>${esc(x.email||x.Email)}</td><td>${esc(x.role)}</td>
+   <td>${x.active===true?"Yes":"No"}</td><td>${esc(x.uid)}</td></tr>`,5);
+ }
+
+ if(page==="gps"&&admin()){
+  const snap=await getDocs(query(collection(db,"locations"),limit(100)));
+  const a=snap.docs.map(d=>d.data());
+  fillTable("locationsTable",a,x=>`
+   <tr><td>${esc(x.userName||x.userId)}</td>
+   <td>${esc(x.latitude)}</td><td>${esc(x.longitude)}</td>
+   <td>${esc(x.updatedAt?.toDate?.().toLocaleString()||"-")}</td></tr>`,4);
+ }
+
+ if(page==="expenses"&&admin()){
+  const snap=await getDocs(query(collection(db,"expenses"),limit(100)));
+  const a=snap.docs.map(d=>d.data());
+  fillTable("expensesTable",a,x=>`
+   <tr><td>${esc(x.date)}</td><td>${esc(x.title)}</td>
+   <td>${esc(x.category)}</td><td>${money(x.amount)}</td></tr>`,4);
+ }
+}
+
+$("refreshBtn").onclick=()=>loadPage("dashboard").catch(errorMessage);
+</script>
+</body>
+</html>
