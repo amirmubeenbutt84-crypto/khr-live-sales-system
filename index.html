@@ -1,361 +1,366 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08111f">
-<title>KHR CHEMICALS - LIVE SALES SYSTEM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080f1e">
+<title>KHR LIVE SALES PRO V6.9</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 :root{
- --bg:#08111f;--panel:#111e30;--panel2:#192a40;
- --line:#2b405a;--text:#edf4ff;--muted:#9aacc4;
- --blue:#347ff0;--cyan:#22d3ee;--green:#20bd82;--red:#e34d5b;
+ --bg:#080f1e;--panel:#111d31;--panel2:#172640;
+ --line:#263957;--blue:#3185ff;--green:#20c997;
+ --red:#ff5b6b;--text:#edf4ff;--muted:#9aacc5;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
- font:15px Arial,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,select,textarea{font:inherit}
-button{border:0;border-radius:10px;padding:12px 16px;
- background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold}
+button.secondary{background:#263957}
+button.danger{background:#a72d43}
+button.success{background:#087e68}
 button:disabled{opacity:.5}
-input,select,textarea{width:100%;padding:12px;background:#091525;
- color:white;border:1px solid var(--line);border-radius:9px}
-label{display:block;margin:12px 0 6px;color:var(--muted);font-size:13px}
-h1{font-size:22px;margin:0}
-h2{font-size:19px;margin:0 0 15px}
-h3{font-size:15px}
-.hidden{display:none!important}
-.muted{color:var(--muted)}
-.small{font-size:12px;color:var(--muted)}
-.wrap{max-width:1400px;margin:auto;padding:16px}
-.login{max-width:420px;margin:8vh auto;background:var(--panel);
- border:1px solid var(--line);border-radius:20px;padding:25px}
-.logo{height:52px;width:52px;border-radius:15px;
- display:grid;place-items:center;background:linear-gradient(135deg,#347ff0,#22d3ee);
- color:#071525;font-weight:900;font-size:20px;margin-bottom:14px}
-.top{display:flex;justify-content:space-between;align-items:center;
- flex-wrap:wrap;gap:12px;padding:15px;background:var(--panel);
- border:1px solid var(--line);border-radius:15px;margin-bottom:15px}
-.brand{display:flex;align-items:center;gap:12px}
-.brand .logo{margin:0}
-.layout{display:grid;grid-template-columns:220px 1fr;gap:15px}
-.side,.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px}
-.side{padding:10px;height:max-content;position:sticky;top:10px}
-.nav{display:flex;flex-direction:column;gap:5px}
-.nav button{background:transparent;color:var(--muted);text-align:left}
-.nav button.active,.nav button:hover{background:#1e3858;color:white}
-.panel{padding:17px;margin-bottom:14px;min-width:0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-.stat{padding:15px}
-.stat span{font-size:13px;color:var(--muted)}
-.stat strong{display:block;font-size:24px;margin-top:8px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 12px}
-.full{grid-column:1/-1}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.secondary{background:#30445d}
-.danger{background:#a83240}
-.notice{background:#142a42;border:1px solid #2b5274;
- border-radius:10px;padding:12px;color:#c9def4;font-size:13px;line-height:1.5;margin:12px 0}
-.tablewrap{overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:520px}
-td,th{padding:11px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
-th{color:var(--muted)}
-.section{display:none}
-.section.active{display:block}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
- background:#193451;border:1px solid #416385;border-radius:12px;
- padding:12px 18px;z-index:20;max-width:90%;box-shadow:0 8px 30px #0008}
-@media(max-width:850px){
- .layout{grid-template-columns:1fr}
- .side{position:static}
- .nav{display:grid;grid-template-columns:repeat(3,1fr)}
- .nav button{text-align:center;font-size:12px;padding:10px 4px}
- .stats{grid-template-columns:repeat(2,1fr)}
+input,select,textarea{
+ width:100%;padding:12px;margin:6px 0 12px;
+ background:#0a1425;color:white;border:1px solid var(--line);
+ border-radius:10px;outline:none
 }
-@media(max-width:520px){
- .wrap{padding:9px}.panel{padding:12px}
- .grid{grid-template-columns:1fr}.full{grid-column:auto}
- .stat{padding:12px}.stat strong{font-size:20px}
- .login{margin:4vh 8px;padding:20px}
+textarea{min-height:75px}
+.hidden{display:none!important}
+#loginScreen{
+ min-height:100vh;display:grid;place-items:center;padding:20px;
+ background:radial-gradient(circle at 20% 20%,#174b83,transparent 35%),
+ radial-gradient(circle at 80% 80%,#153e56,transparent 35%),#080f1e
+}
+.login-card{
+ width:min(420px,100%);padding:30px;border:1px solid #42618a;
+ border-radius:24px;background:#101e33;
+ box-shadow:0 25px 70px #0009;text-align:center
+}
+.logo{
+ width:78px;height:78px;margin:auto auto 15px;border-radius:22px;
+ display:grid;place-items:center;background:linear-gradient(135deg,#37a1ff,#164baf);
+ font-size:25px;font-weight:900;box-shadow:0 12px 30px #167aff55
+}
+.login-card button{width:100%;margin-top:8px}
+#app{display:flex;min-height:100vh}
+.sidebar{
+ width:235px;flex-shrink:0;background:#0d192b;
+ border-right:1px solid var(--line);padding:20px 13px
+}
+.brand{font-weight:900;font-size:17px;padding:8px 10px 22px}
+.nav button{
+ display:block;width:100%;text-align:left;background:transparent;
+ color:#aebfd7;margin:4px 0
+}
+.nav button.active,.nav button:hover{background:#1a3558;color:white}
+main{min-width:0;flex:1;padding:22px;max-width:1500px;margin:auto;width:100%}
+.topbar{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;margin-bottom:22px
+}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;padding:17px;margin-bottom:15px
+}
+.metric{font-size:27px;font-weight:900;margin-top:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:#8db8ed}
+.tag{padding:4px 8px;border-radius:20px;background:#183c5d;font-size:11px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input{max-width:240px}
+.mobile-nav{display:none}
+section.page{display:none}
+section.page.active{display:block}
+.error{color:#ff8794}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#183c5d;font-size:11px}
+.badge-shared{background:#164e63;color:#67e8f9}
+.badge-admin{background:#312e81;color:#c4b5fd}
+.badge-field{background:#14532d;color:#86efac}
+#toast{
+ position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+ background:#183957;padding:12px 20px;border-radius:12px;
+ z-index:99;display:none;box-shadow:0 5px 25px #0008
+}
+@media(max-width:850px){
+ .sidebar{display:none}
+ main{padding:14px 12px 90px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobile-nav{
+  display:flex;position:fixed;bottom:0;left:0;right:0;
+  background:#0c192b;border-top:1px solid var(--line);
+  z-index:50;overflow-x:auto
+ }
+ .mobile-nav button{
+  flex:1;min-width:60px;padding:12px 4px;
+  background:transparent;font-size:11px;border-radius:0
+ }
+ .mobile-nav button.active{color:#4da2ff}
+}
+@media(max-width:480px){
+ .form-grid{grid-template-columns:1fr}
+ .metric{font-size:22px}
+ .card{padding:13px}
 }
 </style>
 </head>
 
 <body>
-<div class="wrap">
 
 <!-- LOGIN -->
-<section id="loginView" class="login">
- <div class="logo">KHR</div>
- <h1>KHR CHEMICALS</h1>
- <p class="muted">LIVE SALES MANAGEMENT SYSTEM</p>
- <div class="notice">Administrator and Sales Booker Login</div>
- <form id="loginForm">
-  <label>Email Address</label>
-  <input id="email" type="email" required autocomplete="username">
-  <label>Password</label>
-  <input id="password" type="password" required autocomplete="current-password">
-  <div class="actions">
-   <button id="loginBtn" type="submit" style="width:100%">SIGN IN</button>
-  </div>
- </form>
- <p id="loginError" class="small"></p>
-</section>
+<div id="loginScreen">
+ <div class="login-card">
+  <div class="logo">KHR</div>
+  <h2>KHR CHEMICALS</h2>
+  <div class="muted">LIVE SALES MANAGEMENT V6.9</div>
+  <form id="loginForm">
+   <input id="loginEmail" type="email" placeholder="Email Address" required>
+   <input id="loginPassword" type="password" placeholder="Password" required>
+   <button id="loginBtn">SECURE LOGIN</button>
+  </form>
+  <div id="loginError" class="error"></div>
+  <p class="muted">Authorized team members only</p>
+ </div>
+</div>
 
 <!-- APPLICATION -->
-<main id="appView" class="hidden">
+<div id="app" class="hidden">
 
-<header class="top">
- <div class="brand">
-  <div class="logo">KHR</div>
-  <div>
-   <h1>KHR CHEMICALS</h1>
-   <div class="small">LIVE SALES SYSTEM V1.0</div>
-  </div>
- </div>
- <div>
-  <b id="userName">User</b>
-  <div class="small" id="userRole"></div>
- </div>
- <button class="secondary" id="logoutBtn">LOGOUT</button>
-</header>
-
-<div class="layout">
-
-<aside class="side">
- <div class="nav" id="navigation">
-  <button class="active" data-page="dashboard">▦ Dashboard</button>
-  <button data-page="sales">＋ New Sale</button>
-  <button data-page="orders">▤ Orders</button>
+<aside class="sidebar">
+ <div class="brand">KHR CHEMICALS<br><small class="muted">LIVE SALES PRO V6.9</small></div>
+ <div class="nav">
+  <button data-page="dashboard" class="active">▦ Dashboard</button>
   <button data-page="customers">♙ Customers</button>
-  <button data-page="attendance">◷ Attendance</button>
-  <button data-page="gps">⌖ GPS Location</button>
-  <button data-page="products">▣ Products</button>
-  <button data-page="team" class="adminOnly">♧ Sales Team</button>
-  <button data-page="expenses" class="adminOnly">₨ Expenses</button>
+  <button data-page="sales">＋ New Sale</button>
+  <button data-page="history">▤ Sales History</button>
+  <button data-page="reports">▥ Reports</button>
+  <button data-page="meetings">◎ Meetings</button>
+  <button data-page="team" class="admin-only">♧ Team Management</button>
+  <button data-page="settings" class="admin-only">⚙ Settings</button>
+  <button data-page="backup" class="admin-only">⇩ Backup</button>
  </div>
 </aside>
 
-<div>
+<main>
+ <div class="topbar">
+  <div>
+   <h2 id="pageTitle">Dashboard</h2>
+   <div class="muted" id="userLabel"></div>
+  </div>
+  <div class="toolbar">
+   <span class="tag" id="roleTag">USER</span>
+   <button class="secondary" id="refreshBtn">Refresh</button>
+   <button class="secondary" id="logoutBtn">Logout</button>
+  </div>
+ </div>
 
 <!-- DASHBOARD -->
-<section id="page-dashboard" class="section active">
- <div class="stats">
-  <div class="stat"><span>Sales Records</span><strong id="salesCount">0</strong></div>
-  <div class="stat"><span>Total Sales</span><strong id="salesAmount">Rs 0</strong></div>
-  <div class="stat"><span>Total Orders</span><strong id="ordersCount">0</strong></div>
-  <div class="stat"><span>Customers</span><strong id="customersCount">0</strong></div>
+<section id="dashboard" class="page active">
+ <div class="grid">
+  <div class="card"><div class="muted">Today's Invoices</div><div class="metric" id="mSales">0</div></div>
+  <div class="card"><div class="muted">Today's Sales Amount</div><div class="metric" id="mAmount">Rs 0</div></div>
+  <div class="card"><div class="muted">Customers</div><div class="metric" id="mCustomers">0</div></div>
+  <div class="card"><div class="muted">Daily Target</div><div class="metric" id="mTarget">0</div></div>
  </div>
- <div class="panel">
-  <h2>Business Dashboard</h2>
-  <p class="muted" id="dashboardMessage">Loading records...</p>
-  <button class="secondary" id="refreshBtn">REFRESH DATA</button>
+ <div class="card">
+  <h3>30-Day Sales Performance</h3>
+  <canvas id="salesChart" height="110"></canvas>
  </div>
- <div class="panel">
-  <h2>Recent Sales</h2>
-  <div class="tablewrap">
+ <div class="card">
+  <h3>Company Announcement</h3>
+  <div id="announcement">No announcement</div>
+ </div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="customers" class="page">
+ <div class="card">
+  <h3>Add New Customer</h3>
+  <form id="customerForm">
+   <div class="form-grid">
+    <input id="cName" placeholder="Customer Name" required>
+    <input id="cPhone" placeholder="Phone Number">
+    <input id="cArea" placeholder="Area">
+    <input id="cAddress" placeholder="Address">
+   </div>
+   <textarea id="cNotes" placeholder="Notes"></textarea>
+   <button id="customerSaveBtn">Save Customer</button>
+  </form>
+ </div>
+ <div class="card">
+  <div class="toolbar"><h3>Customer List</h3><input id="customerSearch" placeholder="Search customers"></div>
+  <div class="table-wrap">
    <table>
-    <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th></tr></thead>
-    <tbody id="recentSales"></tbody>
+    <thead><tr><th>Name</th><th>Phone</th><th>Area</th><th>Address</th><th>Date</th></tr></thead>
+    <tbody id="customerRows"></tbody>
    </table>
   </div>
  </div>
 </section>
 
-<!-- SALES -->
-<section id="page-sales" class="section">
- <div class="panel">
-  <h2>New Sale</h2>
-  <div class="notice adminOnly">
-   Current Firestore Rules allow Sales Bookers to create sales.
-   Admin can view sales records.
-  </div>
-  <form id="saleForm" class="grid bookerOnly">
-   <div><label>Customer Name</label><input id="saleCustomer" required></div>
-   <div><label>Phone</label><input id="salePhone"></div>
-   <div><label>Product</label><input id="saleProduct" value="Washing Powder" required></div>
-   <div><label>Quantity (Packs)</label><input id="saleQty" type="number" min="1" required></div>
-   <div><label>Rate (Rs)</label><input id="saleRate" type="number" min="0" value="350" required></div>
-   <div><label>Payment</label>
-    <select id="salePayment"><option>Paid</option><option>Unpaid</option><option>Partial</option></select>
+<!-- NEW SALE -->
+<section id="sales" class="page">
+ <div class="card">
+  <h3>New Sale Entry</h3>
+  <form id="saleForm">
+   <label>Customer</label>
+   <select id="saleCustomer" required><option value="">Select Customer</option></select>
+   <div class="form-grid">
+    <input id="saleProduct" value="Washing Powder" placeholder="Product" required>
+    <input id="saleQty" type="number" min="0.01" step="0.01" placeholder="Quantity / Packs" required>
+    <input id="saleRate" type="number" min="0" step="0.01" placeholder="Rate" required>
+    <input id="saleTotal" placeholder="Total Amount" readonly>
    </div>
-   <div class="full"><label>Notes</label><textarea id="saleNotes"></textarea></div>
-   <div class="full">
-    <div class="notice">Total: <b id="saleTotal">Rs 0</b></div>
-    <button type="submit">SAVE SALE</button>
+   <textarea id="saleNotes" placeholder="Sale notes"></textarea>
+   <div class="toolbar">
+    <button type="button" class="secondary" id="gpsBtn">Capture GPS</button>
+    <span id="gpsStatus" class="muted">GPS not captured</span>
    </div>
+   <button class="success" style="margin-top:12px">Save Sale</button>
   </form>
  </div>
 </section>
 
-<!-- ORDERS -->
-<section id="page-orders" class="section">
- <div class="panel">
-  <h2>Create Order</h2>
-  <form id="orderForm" class="grid bookerOnly">
-   <div><label>Customer Name</label><input id="orderCustomer" required></div>
-   <div><label>Phone</label><input id="orderPhone"></div>
-   <div><label>Product</label><input id="orderProduct" value="Washing Powder" required></div>
-   <div><label>Quantity</label><input id="orderQty" type="number" min="1" required></div>
-   <div><label>Rate (Rs)</label><input id="orderRate" type="number" value="350" min="0" required></div>
-   <div><label>Status</label>
-    <select id="orderStatus"><option>Pending</option><option>Confirmed</option><option>Delivered</option><option>Cancelled</option></select>
-   </div>
-   <div class="full"><label>Notes</label><textarea id="orderNotes"></textarea></div>
-   <div class="full"><button type="submit">SAVE ORDER</button></div>
-  </form>
- </div>
- <div class="panel">
-  <h2>Orders List</h2>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
-   <tbody id="ordersTable"></tbody>
-  </table></div>
- </div>
-</section>
-
-<!-- CUSTOMERS -->
-<section id="page-customers" class="section">
- <div class="panel">
-  <h2>Add Customer</h2>
-  <form id="customerForm" class="grid bookerOnly">
-   <div><label>Name</label><input id="customerName" required></div>
-   <div><label>Phone</label><input id="customerPhone"></div>
-   <div class="full"><label>Address / Area</label><textarea id="customerAddress"></textarea></div>
-   <div class="full"><button type="submit">SAVE CUSTOMER</button></div>
-  </form>
-  <p class="small adminOnly">Admin can view customer records. New customer creation is assigned to Sales Bookers under the current security rules.</p>
- </div>
- <div class="panel">
-  <h2>Customer Records</h2>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Date</th></tr></thead>
-   <tbody id="customersTable"></tbody>
-  </table></div>
- </div>
-</section>
-
-<!-- ATTENDANCE -->
-<section id="page-attendance" class="section">
- <div class="panel">
-  <h2>Daily Attendance</h2>
-  <p class="muted">Allow location permission if you want to attach GPS to attendance.</p>
-  <div class="actions bookerOnly">
-   <button id="checkInBtn">CHECK IN</button>
-   <button class="secondary" id="checkOutBtn">CHECK OUT</button>
+<!-- HISTORY -->
+<section id="history" class="page">
+ <div class="card">
+  <h3>Sales History</h3>
+  <div class="toolbar">
+   <input id="salesSearch" placeholder="Search customer / product">
+   <input id="salesFrom" type="date">
+   <input id="salesTo" type="date">
+   <button id="clearSalesFilter" class="secondary">Clear</button>
+   <button id="exportCsv">Export CSV</button>
   </div>
-  <p id="attendanceStatus" class="small"></p>
- </div>
- <div class="panel">
-  <h2>Attendance Records</h2>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Date</th><th>Check In</th><th>Check Out</th><th>User</th></tr></thead>
-   <tbody id="attendanceTable"></tbody>
-  </table></div>
- </div>
-</section>
-
-<!-- GPS -->
-<section id="page-gps" class="section">
- <div class="panel">
-  <h2>Live GPS Location</h2>
-  <div class="notice">GPS requires browser permission. Keep the app open while sharing. Background tracking may stop when the app is closed.</div>
-  <div class="actions bookerOnly">
-   <button id="startGpsBtn">START LIVE GPS</button>
-   <button class="danger" id="stopGpsBtn">STOP GPS</button>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Date</th><th>Customer</th><th>Booker</th><th>Product</th><th>Qty</th><th>Rate</th><th>Total</th><th>GPS</th></tr></thead>
+    <tbody id="salesRows"></tbody>
+   </table>
   </div>
-  <p id="gpsStatus" class="small">GPS not started.</p>
-  <p id="gpsCoords"></p>
- </div>
- <div class="panel adminOnly">
-  <h2>Team Locations</h2>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Sales Booker</th><th>Latitude</th><th>Longitude</th><th>Updated</th></tr></thead>
-   <tbody id="locationsTable"></tbody>
-  </table></div>
+  <div class="muted" id="salesCount"></div>
  </div>
 </section>
 
-<!-- PRODUCTS -->
-<section id="page-products" class="section">
- <div class="panel">
-  <h2>Products</h2>
-  <form id="productForm" class="grid adminOnly">
-   <div><label>Product Name</label><input id="productName" required></div>
-   <div><label>Sale Rate (Rs)</label><input id="productRate" type="number" min="0" required></div>
-   <div class="full"><button type="submit">ADD PRODUCT</button></div>
-  </form>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Product</th><th>Rate</th><th>Status</th></tr></thead>
-   <tbody id="productsTable"></tbody>
-  </table></div>
+<!-- REPORTS -->
+<section id="reports" class="page">
+ <div class="card">
+  <h3>Sales Report</h3>
+  <div class="toolbar">
+   <input id="reportFrom" type="date">
+   <input id="reportTo" type="date">
+   <button id="runReport">Generate Report</button>
+  </div>
+  <div class="grid">
+   <div class="card"><div class="muted">Invoices</div><div class="metric" id="rCount">0</div></div>
+   <div class="card"><div class="muted">Quantity</div><div class="metric" id="rQty">0</div></div>
+   <div class="card"><div class="muted">Sales Amount</div><div class="metric" id="rAmount">Rs 0</div></div>
+   <div class="card"><div class="muted">Average Sale</div><div class="metric" id="rAverage">Rs 0</div></div>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Date</th><th>Invoices</th><th>Quantity</th><th>Amount</th></tr></thead>
+    <tbody id="reportRows"></tbody>
+   </table>
+  </div>
  </div>
+</section>
+
+<!-- MEETINGS -->
+<section id="meetings" class="page">
+ <div class="card">
+  <h3>Field Meeting / Customer Visit</h3>
+  <form id="meetingForm">
+   <input id="meetingTitle" placeholder="Meeting title / Customer" required>
+   <input id="meetingArea" placeholder="Area">
+   <textarea id="meetingNotes" placeholder="Meeting details" required></textarea>
+   <label class="admin-only"><input id="meetingShared" type="checkbox" style="width:auto"> Share with all bookers</label>
+   <button>Save Meeting</button>
+  </form>
+ </div>
+ <div class="card"><h3>Meetings & Field Updates</h3><div id="meetingRows"></div></div>
 </section>
 
 <!-- TEAM -->
-<section id="page-team" class="section adminOnly">
- <div class="panel">
-  <h2>Sales Team</h2>
-  <div class="notice">
-   To add a Sales Booker: first create their account in Firebase Authentication → Add user.
-   Then create Firestore → users document using the exact Authentication UID as Document ID.
-   Required fields: role = salesbooker (String), active = true (Boolean), name and email.
-   Never allow a Sales Booker to choose their own role.
+<section id="team" class="page admin-only">
+ <div class="card">
+  <h3>Create Sales Booker Account</h3>
+  <form id="bookerForm">
+   <div class="form-grid">
+    <input id="bName" placeholder="Full Name" required>
+    <input id="bPhone" placeholder="Phone">
+    <input id="bEmail" type="email" placeholder="Email" required>
+    <input id="bPassword" type="password" minlength="6" placeholder="Password" required>
+   </div>
+   <button>Create Booker Account</button>
+  </form>
+  <p class="muted">Accounts are created through secure Firebase Cloud Functions.</p>
+ </div>
+ <div class="card">
+  <h3>Sales Team</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="teamRows"></tbody>
+   </table>
   </div>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>UID</th></tr></thead>
-   <tbody id="teamTable"></tbody>
-  </table></div>
  </div>
 </section>
 
-<!-- EXPENSES -->
-<section id="page-expenses" class="section adminOnly">
- <div class="panel">
-  <h2>Add Expense</h2>
-  <form id="expenseForm" class="grid">
-   <div><label>Expense Title</label><input id="expenseTitle" required></div>
-   <div><label>Amount (Rs)</label><input id="expenseAmount" type="number" min="0" required></div>
-   <div><label>Category</label>
-    <select id="expenseCategory"><option>Fuel</option><option>Salary</option><option>Rent</option><option>Office</option><option>Other</option></select>
-   </div>
-   <div><label>Date</label><input id="expenseDate" type="date" required></div>
-   <div class="full"><label>Notes</label><textarea id="expenseNotes"></textarea></div>
-   <div class="full"><button type="submit">SAVE EXPENSE</button></div>
+<!-- SETTINGS -->
+<section id="settings" class="page admin-only">
+ <div class="card">
+  <h3>Company Settings</h3>
+  <form id="settingsForm">
+   <label>Daily Sales Target (Packs)</label>
+   <input id="dailyTarget" type="number" min="0" required>
+   <label>Company Announcement</label>
+   <textarea id="dailyAnnouncement"></textarea>
+   <button>Save Settings</button>
   </form>
  </div>
- <div class="panel">
-  <h2>Expense Records</h2>
-  <div class="tablewrap"><table>
-   <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th></tr></thead>
-   <tbody id="expensesTable"></tbody>
-  </table></div>
+</section>
+
+<!-- BACKUP -->
+<section id="backup" class="page admin-only">
+ <div class="card">
+  <h3>Company Data Backup</h3>
+  <p class="muted">Download company data as JSON.</p>
+  <button id="backupBtn">Download JSON Backup</button>
+  <p id="backupStatus" class="muted"></p>
  </div>
 </section>
 
-<p class="small" id="connectionStatus">Connecting to Firebase...</p>
-</div>
-</div>
 </main>
+
+<nav class="mobile-nav">
+ <button data-page="dashboard" class="active">Home</button>
+ <button data-page="customers">Customers</button>
+ <button data-page="sales">New Sale</button>
+ <button data-page="history">History</button>
+ <button data-page="meetings">Meetings</button>
+ <button data-page="team" class="admin-only">Team</button>
+</nav>
 </div>
 
-<div id="toast" class="toast hidden"></div>
+<div id="toast"></div>
 
-<script type="module">
-import {initializeApp} from
- "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+<script>
+"use strict";
 
-import {
- getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-import {
- getFirestore,doc,getDoc,collection,addDoc,setDoc,getDocs,
- query,where,limit,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-/* YOUR FIREBASE CONFIGURATION */
+/* FIREBASE CONFIG */
 const firebaseConfig={
  apiKey:"AIzaSyBfGgP92weZXPjxDRyAnWOPHFFSRJgpmdQ",
  authDomain:"khr-chemicals-erp-73cec.firebaseapp.com",
@@ -366,404 +371,895 @@ const firebaseConfig={
  measurementId:"G-DBKYBSW22P"
 };
 
-const firebaseApp=initializeApp(firebaseConfig);
-const auth=getAuth(firebaseApp);
-const db=getFirestore(firebaseApp);
+const ADMIN_UID="vpZfXksSgyTinjQLHBeMgOPDQi22";
+const REGION="asia-south1";
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+const functions=firebase.app().functions(REGION);
 
 let currentUser=null;
 let profile=null;
-let gpsWatch=null;
+let isAdmin=false;
+let customers=[];
+let sales=[];
+let meetings=[];
+let team=[];
+let settings={dailyTarget:0,announcement:""};
+let gps=null;
+let chart=null;
+let filteredSales=[];
+let loading=false;
 
 const $=id=>document.getElementById(id);
-const today=()=>new Date().toISOString().slice(0,10);
-const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:2});
 
-$("expenseDate").value=today();
+const money=n=>"Rs "+(Number(n)||0).toLocaleString("en-PK",{maximumFractionDigits:2});
 
-function toast(msg){
- $("toast").textContent=msg;
- $("toast").classList.remove("hidden");
- setTimeout(()=>$("toast").classList.add("hidden"),3500);
-}
-function errorMessage(e){
- console.error(e);
- toast(e.message||"Firebase error. Check internet and Firestore Rules.");
-}
-function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
+const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+}[c]));
+
+const serverTime=()=>firebase.firestore.FieldValue.serverTimestamp();
+
+const localDate=date=>new Intl.DateTimeFormat("en-CA",{
+ timeZone:"Asia/Karachi",year:"numeric",month:"2-digit",day:"2-digit"
+}).format(date||new Date());
+
+const timestampDate=value=>{
+ if(value&&typeof value.toDate==="function")return value.toDate();
+ return value?new Date(value):new Date();
+};
+
+const saleDay=s=>s.saleDate||localDate(timestampDate(s.createdAt));
+
+const calculateTotal=(quantity,rate)=>
+ Math.round(Number(quantity)*Number(rate)*100)/100;
+
+function notify(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(notify.timer);
+ notify.timer=setTimeout(()=>el.style.display="none",3000);
 }
-function admin(){return profile?.role==="admin";}
-function userName(){return profile?.name||profile?.Name||currentUser?.email||"User";}
 
-function showPage(page){
- document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
- $("page-"+page)?.classList.add("active");
- document.querySelectorAll("#navigation button").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===page);
- });
- loadPage(page).catch(errorMessage);
+function showError(error){
+ console.error(error);
+ notify(error.message||"Something went wrong");
 }
 
-document.querySelectorAll("#navigation button").forEach(b=>{
- b.addEventListener("click",()=>showPage(b.dataset.page));
-});
-
-function applyRole(){
- $("userName").textContent=userName();
- $("userRole").textContent=admin()?"Administrator":"Sales Booker";
-
- document.querySelectorAll(".adminOnly").forEach(el=>{
-  el.classList.toggle("hidden",!admin());
- });
- document.querySelectorAll(".bookerOnly").forEach(el=>{
-  el.classList.toggle("hidden",admin());
- });
+function setBusy(button,busy,label){
+ if(!button)return;
+ button.disabled=busy;
+ if(busy){
+  button.dataset.oldText=button.textContent;
+  button.textContent=label||"Please wait...";
+ }else{
+  button.textContent=button.dataset.oldText||button.textContent;
+  delete button.dataset.oldText;
+ }
 }
+
+function downloadFile(name,data,type){
+ const blob=new Blob([data],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=name;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function cleanData(obj){
+ if(Array.isArray(obj))return obj.map(item=>cleanData(item));
+ if(obj&&typeof obj.toDate==="function")return obj.toDate().toISOString();
+ if(obj instanceof Date)return obj.toISOString();
+ if(obj&&typeof obj==="object"){
+  const out={};
+  for(const [key,value] of Object.entries(obj)){
+   out[key]=cleanData(value);
+  }
+  return out;
+ }
+ return obj;
+}
+
+async function getDocs(query){
+ const snap=await query.get();
+ return snap.docs.map(doc=>({id:doc.id,...doc.data()}));
+}
+
+const userRef=uid=>db.collection("users").doc(uid);
 
 /* LOGIN */
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
- $("loginBtn").disabled=true;
+ const btn=$("loginBtn");
+ setBusy(btn,true,"Signing in...");
  $("loginError").textContent="";
  try{
-  await signInWithEmailAndPassword(
-   auth,$("email").value.trim(),$("password").value
+  await auth.signInWithEmailAndPassword(
+   $("loginEmail").value.trim(),
+   $("loginPassword").value
   );
- }catch(err){
-  $("loginError").textContent=err.message;
+ }catch(error){
+  $("loginError").textContent=error.message;
  }finally{
-  $("loginBtn").disabled=false;
+  setBusy(btn,false);
  }
 });
 
-$("logoutBtn").onclick=async()=>{
- if(gpsWatch!==null){
-  navigator.geolocation.clearWatch(gpsWatch);
-  gpsWatch=null;
- }
- await signOut(auth);
-};
+$("logoutBtn").onclick=()=>auth.signOut();
 
-onAuthStateChanged(auth,async user=>{
- currentUser=user;
+auth.onAuthStateChanged(async user=>{
  if(!user){
-  $("appView").classList.add("hidden");
-  $("loginView").classList.remove("hidden");
+  currentUser=null;
+  profile=null;
+  isAdmin=false;
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
   return;
  }
+
  try{
-  const userDoc=await getDoc(doc(db,"users",user.uid));
-  if(!userDoc.exists())throw new Error("Firestore users profile not found for this UID.");
-  profile=userDoc.data();
+  currentUser=user;
+  const snap=await userRef(user.uid).get();
 
-  if(profile.active!==true)throw new Error("Your account is inactive. Contact Admin.");
-  if(!["admin","salesbooker"].includes(profile.role))
-   throw new Error("Invalid role in Firestore users document.");
+  if(!snap.exists)throw new Error("User profile missing. Contact administrator.");
 
-  $("loginView").classList.add("hidden");
-  $("appView").classList.remove("hidden");
-  $("connectionStatus").textContent="Firebase connected · "+user.email;
-  applyRole();
+  profile=snap.data();
+
+  if(profile.active!==true)throw new Error("Your account is inactive.");
+
+  isAdmin=user.uid===ADMIN_UID&&profile.role==="admin";
+
+  if(!isAdmin&&profile.role!=="booker"){
+   throw new Error("Unauthorized account role.");
+  }
+
+  $("loginScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  $("userLabel").textContent=
+   (profile.name||user.email)+" · "+(isAdmin?"Administrator":"Sales Booker");
+
+  $("roleTag").textContent=isAdmin?"ADMIN":"BOOKER";
+
+  document.querySelectorAll(".admin-only").forEach(el=>{
+   el.classList.toggle("hidden",!isAdmin);
+  });
+
   showPage("dashboard");
- }catch(err){
-  toast(err.message);
-  await signOut(auth);
+  await loadAll();
+
+ }catch(error){
+  $("loginError").textContent=error.message;
+  await auth.signOut();
  }
 });
 
-/* DATA HELPERS */
-async function getRecords(name,ownerField="userId"){
- const ref=collection(db,name);
- let q;
- if(admin()){
-  q=query(ref,limit(100));
- }else{
-  q=query(ref,where(ownerField,"==",currentUser.uid),limit(100));
+/* NAVIGATION */
+function showPage(page){
+ const section=$(page);
+ if(!section)return;
+
+ if(section.classList.contains("admin-only")&&!isAdmin){
+  notify("Administrator access only");
+  return;
  }
- const snap=await getDocs(q);
- return snap.docs.map(d=>({id:d.id,...d.data()}));
+
+ document.querySelectorAll("section.page").forEach(s=>s.classList.remove("active"));
+ section.classList.add("active");
+
+ document.querySelectorAll("[data-page]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+
+ $("pageTitle").textContent=page.charAt(0).toUpperCase()+page.slice(1);
 }
-function dateValue(x){return x.date||x.createdAt?.toDate?.().toLocaleDateString()||"-";}
-function fillTable(id,items,html,columns){
- $(id).innerHTML=items.length?
-  items.map(html).join(""):`<tr><td colspan="${columns}" class="muted">No records found.</td></tr>`;
+
+document.querySelectorAll("[data-page]").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+/* LOAD CUSTOMERS - BOOKER INDEX */
+async function loadCustomers(){
+ let q=db.collection("customers");
+
+ if(!isAdmin){
+  q=q.where("createdByUid","==",currentUser.uid);
+ }
+
+ customers=await getDocs(
+  q.orderBy("createdAt","desc").limit(1000)
+ );
 }
 
-/* DASHBOARD */
-async function loadDashboard(){
- const [sales,orders,customers]=await Promise.all([
-  getRecords("sales"),
-  getRecords("orders"),
-  getRecords("customers","createdBy")
- ]);
+/* LOAD SALES - BOOKER INDEX */
+async function loadSales(){
+ let q=db.collection("sales");
 
- $("salesCount").textContent=sales.length;
- $("salesAmount").textContent=money(sales.reduce((a,x)=>a+(Number(x.total)||0),0));
- $("ordersCount").textContent=orders.length;
- $("customersCount").textContent=customers.length;
+ if(!isAdmin){
+  q=q.where("userId","==",currentUser.uid);
+ }
 
- $("dashboardMessage").textContent=admin()?
-  "Showing available business records for all users.":
-  "Showing your own sales, orders and customer records.";
-
- fillTable("recentSales",sales.slice(0,10),x=>`
-  <tr>
-   <td>${esc(dateValue(x))}</td>
-   <td>${esc(x.customerName)}</td>
-   <td>${esc(x.product)}</td>
-   <td>${esc(x.quantity)}</td>
-   <td>${money(x.total)}</td>
-  </tr>`,5);
+ sales=await getDocs(
+  q.orderBy("createdAt","desc").limit(3000)
+ );
 }
+
+/* LOAD MEETINGS - BOOKER INDEX */
+async function loadMeetings(){
+ if(isAdmin){
+  meetings=await getDocs(
+   db.collection("meetings")
+    .orderBy("createdAt","desc")
+    .limit(1000)
+  );
+ }else{
+  const [own,shared]=await Promise.all([
+   getDocs(
+    db.collection("meetings")
+     .where("conductedByUid","==",currentUser.uid)
+     .orderBy("createdAt","desc")
+     .limit(500)
+   ),
+   getDocs(
+    db.collection("meetings")
+     .where("conductedByUid","==","all")
+     .orderBy("createdAt","desc")
+     .limit(500)
+   )
+  ]);
+
+  const unique=new Map(
+   [...own,...shared].map(item=>[item.id,item])
+  );
+
+  meetings=[...unique.values()].sort((a,b)=>
+   timestampDate(b.createdAt)-timestampDate(a.createdAt)
+  );
+ }
+}
+
+async function loadSettings(){
+ const snap=await db.collection("settings").doc("general").get();
+ settings=snap.exists?snap.data():{dailyTarget:0,announcement:""};
+}
+
+async function loadTeam(){
+ if(!isAdmin)return;
+
+ team=await getDocs(
+  db.collection("users")
+   .where("role","==","booker")
+   .orderBy("createdAt","desc")
+   .limit(500)
+ );
+}
+
+/* LOAD ALL */
+async function loadAll(){
+ if(loading){
+  notify("Data is already loading. Please wait.");
+  return;
+ }
+ if(!currentUser)return;
+
+ loading=true;
+ const btn=$("refreshBtn");
+ setBusy(btn,true,"Refreshing...");
+
+ try{
+  await Promise.all([
+   loadCustomers(),
+   loadSales(),
+   loadMeetings(),
+   loadSettings(),
+   loadTeam()
+  ]);
+
+  renderAll();
+
+  if($("reportFrom").value||$("reportTo").value||
+     $("rCount").textContent!=="0"){
+   generateReport();
+  }
+
+  notify("All data refreshed successfully.");
+
+ }catch(error){
+  showError(error);
+  throw error;
+ }finally{
+  loading=false;
+  setBusy(btn,false);
+ }
+}
+
+/* REFRESH BUTTON */
+$("refreshBtn").addEventListener("click",async()=>{
+ try{
+  await loadAll();
+ }catch(error){
+  console.error("Refresh failed:",error);
+ }
+});
+
+function renderAll(){
+ renderCustomers();
+ renderCustomerSelect();
+ renderSales();
+ renderMeetings();
+ renderTeam();
+ renderDashboard();
+ renderSettings();
+}
+
+/* CUSTOMERS */
+function renderCustomers(){
+ const term=$("customerSearch").value.toLowerCase();
+
+ const list=customers.filter(c=>
+  [c.name,c.phone,c.area,c.address].join(" ").toLowerCase().includes(term)
+ );
+
+ $("customerRows").innerHTML=list.map(c=>`
+ <tr>
+  <td>${escapeHTML(c.name)}</td>
+  <td>${escapeHTML(c.phone)}</td>
+  <td>${escapeHTML(c.area)}</td>
+  <td>${escapeHTML(c.address)}</td>
+  <td>${c.createdAt?localDate(timestampDate(c.createdAt)):""}</td>
+ </tr>`).join("")||'<tr><td colspan="5">No customers found.</td></tr>';
+}
+
+function renderCustomerSelect(){
+ $("saleCustomer").innerHTML=
+ '<option value="">Select Customer</option>'+
+ customers.map(c=>`
+ <option value="${escapeHTML(c.id)}">
+ ${escapeHTML(c.name)} ${c.phone?"— "+escapeHTML(c.phone):""}
+ </option>`).join("");
+}
+
+$("customerSearch").oninput=renderCustomers;
+
+$("customerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("customerSaveBtn");
+ setBusy(btn,true,"Saving...");
+
+ try{
+  const data={
+   name:$("cName").value.trim(),
+   phone:$("cPhone").value.trim(),
+   area:$("cArea").value.trim(),
+   address:$("cAddress").value.trim(),
+   notes:$("cNotes").value.trim(),
+   createdByUid:currentUser.uid,
+   createdAt:serverTime()
+  };
+
+  if(!data.name)throw new Error("Customer name required.");
+
+  await db.collection("customers").add(data);
+
+  e.target.reset();
+  await loadCustomers();
+  renderCustomers();
+  renderCustomerSelect();
+  renderDashboard();
+  notify("Customer saved successfully.");
+
+ }catch(error){
+  showError(error);
+ }finally{
+  setBusy(btn,false);
+ }
+});
 
 /* SALES */
-function calculateSale(){
- const total=(Number($("saleQty").value)||0)*(Number($("saleRate").value)||0);
- $("saleTotal").textContent=money(total);
+function updateTotal(){
+ const q=Number($("saleQty").value);
+ const r=Number($("saleRate").value);
+ $("saleTotal").value=
+  Number.isFinite(q*r)?money(calculateTotal(q,r)):"";
 }
-$("saleQty").addEventListener("input",calculateSale);
-$("saleRate").addEventListener("input",calculateSale);
+
+$("saleQty").oninput=updateTotal;
+$("saleRate").oninput=updateTotal;
+
+$("gpsBtn").onclick=()=>{
+ if(!navigator.geolocation){
+  notify("GPS is not supported.");
+  return;
+ }
+
+ $("gpsStatus").textContent="Getting location...";
+
+ navigator.geolocation.getCurrentPosition(pos=>{
+  gps={
+   latitude:pos.coords.latitude,
+   longitude:pos.coords.longitude,
+   accuracy:pos.coords.accuracy
+  };
+  $("gpsStatus").textContent="GPS captured ✓";
+ },err=>{
+  $("gpsStatus").textContent="GPS error: "+err.message;
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+};
 
 $("saleForm").addEventListener("submit",async e=>{
  e.preventDefault();
+ const btn=e.submitter||$("saleForm").querySelector("button.success");
+ setBusy(btn,true,"Saving sale...");
+
  try{
-  const qty=Number($("saleQty").value);
+  const customer=customers.find(c=>c.id===$("saleCustomer").value);
+  if(!customer)throw new Error("Select a customer.");
+
+  const quantity=Number($("saleQty").value);
   const rate=Number($("saleRate").value);
-  await addDoc(collection(db,"sales"),{
-   customerName:$("saleCustomer").value.trim(),
-   phone:$("salePhone").value.trim(),
-   product:$("saleProduct").value.trim(),
-   quantity:qty,rate,total:qty*rate,
-   paymentStatus:$("salePayment").value,
-   notes:$("saleNotes").value.trim(),
+
+  if(!Number.isFinite(quantity)||quantity<=0||
+     !Number.isFinite(rate)||rate<0){
+   throw new Error("Invalid quantity or rate.");
+  }
+
+  const data={
    userId:currentUser.uid,
-   userName:userName(),
-   date:today(),
-   createdAt:serverTimestamp()
-  });
+   bookerName:profile.name||currentUser.email,
+   customerId:customer.id,
+   customerName:customer.name,
+   product:$("saleProduct").value.trim(),
+   quantity,rate,
+   total:calculateTotal(quantity,rate),
+   notes:$("saleNotes").value.trim(),
+   saleDate:localDate(),
+   latitude:gps?gps.latitude:null,
+   longitude:gps?gps.longitude:null,
+   gpsAccuracy:gps?gps.accuracy:null,
+   createdAt:serverTime()
+  };
+
+  if(!data.product)throw new Error("Product required.");
+
+  await db.collection("sales").add(data);
+
   e.target.reset();
   $("saleProduct").value="Washing Powder";
-  $("saleRate").value=350;
-  calculateSale();
-  toast("Sale saved successfully.");
-  showPage("dashboard");
- }catch(err){errorMessage(err);}
+  $("saleTotal").value="";
+  gps=null;
+  $("gpsStatus").textContent="GPS not captured";
+
+  await loadSales();
+  renderSales();
+  renderDashboard();
+  notify("Sale saved successfully.");
+
+ }catch(error){
+  showError(error);
+ }finally{
+  setBusy(btn,false);
+ }
 });
 
-/* ORDERS */
-$("orderForm").addEventListener("submit",async e=>{
- e.preventDefault();
- try{
-  const qty=Number($("orderQty").value);
-  const rate=Number($("orderRate").value);
-  await addDoc(collection(db,"orders"),{
-   customerName:$("orderCustomer").value.trim(),
-   phone:$("orderPhone").value.trim(),
-   product:$("orderProduct").value.trim(),
-   quantity:qty,rate,total:qty*rate,
-   status:$("orderStatus").value,
-   notes:$("orderNotes").value.trim(),
-   userId:currentUser.uid,
-   date:today(),createdAt:serverTimestamp()
-  });
-  e.target.reset();
-  $("orderProduct").value="Washing Powder";
-  $("orderRate").value=350;
-  toast("Order saved.");
-  loadPage("orders");
- }catch(err){errorMessage(err);}
-});
+/* SALES HISTORY */
+function renderSales(){
+ const term=$("salesSearch").value.toLowerCase();
+ const from=$("salesFrom").value;
+ const to=$("salesTo").value;
 
-/* CUSTOMERS */
-$("customerForm").addEventListener("submit",async e=>{
- e.preventDefault();
- try{
-  await addDoc(collection(db,"customers"),{
-   name:$("customerName").value.trim(),
-   phone:$("customerPhone").value.trim(),
-   address:$("customerAddress").value.trim(),
-   createdBy:currentUser.uid,
-   date:today(),createdAt:serverTimestamp()
-  });
-  e.target.reset();
-  toast("Customer saved.");
-  loadPage("customers");
- }catch(err){errorMessage(err);}
-});
+ /* Explicit role check: Booker can only see their own sales */
+ filteredSales=sales.filter(s=>{
+  if(!isAdmin&&s.userId!==currentUser.uid)return false;
 
-/* ATTENDANCE
-   Separate document for check-in and check-out because current rules
-   permit Sales Bookers to create attendance records, not update them.
-*/
-async function attendance(action){
- try{
-  let gps={};
-  if(navigator.geolocation){
-   gps=await new Promise(resolve=>{
-    navigator.geolocation.getCurrentPosition(
-     p=>resolve({latitude:p.coords.latitude,longitude:p.coords.longitude}),
-     ()=>resolve({}),{enableHighAccuracy:true,timeout:8000}
-    );
-   });
-  }
-  const id=currentUser.uid+"_"+today()+"_"+action;
-  await setDoc(doc(db,"attendance",id),{
-   userId:currentUser.uid,
-   date:today(),
-   action,
-   time:new Date().toISOString(),
-   ...gps,
-   createdAt:serverTimestamp()
-  });
-  $("attendanceStatus").textContent=action==="checkIn"?
-   "Check-in saved.":"Check-out saved.";
-  toast("Attendance recorded.");
-  loadPage("attendance");
- }catch(err){errorMessage(err);}
-}
-$("checkInBtn").onclick=()=>attendance("checkIn");
-$("checkOutBtn").onclick=()=>attendance("checkOut");
+  const d=saleDay(s);
+  const text=[s.customerName,s.product,s.bookerName].join(" ").toLowerCase();
 
-/* GPS */
-$("startGpsBtn").onclick=()=>{
- if(!navigator.geolocation){toast("GPS not supported.");return;}
- if(gpsWatch!==null)return;
+  return text.includes(term)&&(!from||d>=from)&&(!to||d<=to);
+ });
 
- $("gpsStatus").textContent="Waiting for GPS permission...";
- gpsWatch=navigator.geolocation.watchPosition(async p=>{
-  const lat=p.coords.latitude;
-  const lng=p.coords.longitude;
-  $("gpsCoords").textContent=
-   "Latitude: "+lat.toFixed(6)+" | Longitude: "+lng.toFixed(6);
-  $("gpsStatus").textContent="GPS active · "+new Date().toLocaleTimeString();
+ $("salesRows").innerHTML=filteredSales.map(s=>`
+ <tr>
+  <td>${escapeHTML(saleDay(s))}</td>
+  <td>${escapeHTML(s.customerName)}</td>
+  <td>${escapeHTML(s.bookerName)}</td>
+  <td>${escapeHTML(s.product)}</td>
+  <td>${Number(s.quantity)||0}</td>
+  <td>${money(s.rate)}</td>
+  <td>${money(s.total)}</td>
+  <td>${s.latitude!=null&&s.longitude!=null?
+   `<a target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(s.latitude+","+s.longitude)}">Map</a>`:"—"}</td>
+ </tr>`).join("")||'<tr><td colspan="8">No sales found.</td></tr>';
 
-  try{
-   await setDoc(doc(db,"locations",currentUser.uid),{
-    userId:currentUser.uid,
-    userName:userName(),
-    latitude:lat,longitude:lng,
-    accuracy:p.coords.accuracy,
-    updatedAt:serverTimestamp()
-   },{merge:true});
-  }catch(err){
-   $("gpsStatus").textContent="GPS upload failed: "+err.message;
-  }
- },err=>{
-  $("gpsStatus").textContent="GPS error: "+err.message;
-  gpsWatch=null;
- },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
-};
-
-$("stopGpsBtn").onclick=()=>{
- if(gpsWatch!==null){
-  navigator.geolocation.clearWatch(gpsWatch);
-  gpsWatch=null;
- }
- $("gpsStatus").textContent="GPS sharing stopped.";
-};
-
-/* PRODUCTS */
-$("productForm").addEventListener("submit",async e=>{
- e.preventDefault();
- try{
-  await addDoc(collection(db,"products"),{
-   name:$("productName").value.trim(),
-   price:Number($("productRate").value),
-   active:true,createdAt:serverTimestamp()
-  });
-  e.target.reset();
-  toast("Product added.");
-  loadPage("products");
- }catch(err){errorMessage(err);}
-});
-
-/* EXPENSES */
-$("expenseForm").addEventListener("submit",async e=>{
- e.preventDefault();
- try{
-  await addDoc(collection(db,"expenses"),{
-   title:$("expenseTitle").value.trim(),
-   amount:Number($("expenseAmount").value),
-   category:$("expenseCategory").value,
-   date:$("expenseDate").value,
-   notes:$("expenseNotes").value.trim(),
-   createdBy:currentUser.uid,
-   createdAt:serverTimestamp()
-  });
-  e.target.reset();
-  $("expenseDate").value=today();
-  toast("Expense saved.");
-  loadPage("expenses");
- }catch(err){errorMessage(err);}
-});
-
-/* PAGE LOADER */
-async function loadPage(page){
- if(!currentUser)return;
-
- if(page==="dashboard")await loadDashboard();
-
- if(page==="orders"){
-  const a=await getRecords("orders");
-  fillTable("ordersTable",a,x=>`
-   <tr><td>${esc(dateValue(x))}</td><td>${esc(x.customerName)}</td>
-   <td>${esc(x.product)}</td><td>${esc(x.quantity)}</td>
-   <td>${money(x.total)}</td><td>${esc(x.status)}</td></tr>`,6);
- }
-
- if(page==="customers"){
-  const a=await getRecords("customers","createdBy");
-  fillTable("customersTable",a,x=>`
-   <tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td>
-   <td>${esc(x.address)}</td><td>${esc(dateValue(x))}</td></tr>`,4);
- }
-
- if(page==="attendance"){
-  const a=await getRecords("attendance");
-  fillTable("attendanceTable",a,x=>`
-   <tr><td>${esc(x.date)}</td><td>${esc(x.action==="checkIn"?x.time:"-")}</td>
-   <td>${esc(x.action==="checkOut"?x.time:"-")}</td>
-   <td>${esc(x.userId)}</td></tr>`,4);
- }
-
- if(page==="products"){
-  const snap=await getDocs(query(collection(db,"products"),limit(100)));
-  const a=snap.docs.map(d=>d.data());
-  fillTable("productsTable",a,x=>`
-   <tr><td>${esc(x.name)}</td><td>${money(x.price)}</td>
-   <td>${x.active===false?"Inactive":"Active"}</td></tr>`,3);
- }
-
- if(page==="team"&&admin()){
-  const snap=await getDocs(query(collection(db,"users"),limit(100)));
-  const a=snap.docs.map(d=>({uid:d.id,...d.data()}));
-  fillTable("teamTable",a,x=>`
-   <tr><td>${esc(x.name||x.Name)}</td>
-   <td>${esc(x.email||x.Email)}</td><td>${esc(x.role)}</td>
-   <td>${x.active===true?"Yes":"No"}</td><td>${esc(x.uid)}</td></tr>`,5);
- }
-
- if(page==="gps"&&admin()){
-  const snap=await getDocs(query(collection(db,"locations"),limit(100)));
-  const a=snap.docs.map(d=>d.data());
-  fillTable("locationsTable",a,x=>`
-   <tr><td>${esc(x.userName||x.userId)}</td>
-   <td>${esc(x.latitude)}</td><td>${esc(x.longitude)}</td>
-   <td>${esc(x.updatedAt?.toDate?.().toLocaleString()||"-")}</td></tr>`,4);
- }
-
- if(page==="expenses"&&admin()){
-  const snap=await getDocs(query(collection(db,"expenses"),limit(100)));
-  const a=snap.docs.map(d=>d.data());
-  fillTable("expensesTable",a,x=>`
-   <tr><td>${esc(x.date)}</td><td>${esc(x.title)}</td>
-   <td>${esc(x.category)}</td><td>${money(x.amount)}</td></tr>`,4);
- }
+ $("salesCount").textContent=
+  filteredSales.length+" records · "+
+  money(filteredSales.reduce((a,s)=>a+(Number(s.total)||0),0));
 }
 
-$("refreshBtn").onclick=()=>loadPage("dashboard").catch(errorMessage);
+["salesSearch","salesFrom","salesTo"].forEach(id=>{
+ $(id).addEventListener("input",renderSales);
+});
+
+$("clearSalesFilter").onclick=()=>{
+ $("salesSearch").value="";
+ $("salesFrom").value="";
+ $("salesTo").value="";
+ renderSales();
+};
+
+function csvCell(value){
+ let s=String(value??"");
+ if(/^[\s]*[=+\-@]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+
+$("exportCsv").onclick=()=>{
+ const rows=[["Date","Customer","Booker","Product","Quantity","Rate","Total"]];
+
+ filteredSales.forEach(s=>rows.push([
+  saleDay(s),s.customerName,s.bookerName,s.product,
+  s.quantity,s.rate,s.total
+ ]));
+
+ const csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+
+ downloadFile(
+  "KHR-Sales-"+localDate()+".csv",
+  csv,
+  "text/csv;charset=utf-8"
+ );
+};
+
+/* DASHBOARD */
+function last30DateKeys(){
+ const days=[];
+
+ for(let i=29;i>=0;i--){
+  const d=new Date();
+  d.setUTCHours(12,0,0,0);
+  d.setUTCDate(d.getUTCDate()-i);
+  days.push(localDate(d));
+ }
+
+ return days;
+}
+
+function renderDashboard(){
+ const today=localDate();
+
+ const todaySales=sales.filter(s=>{
+  return (isAdmin||s.userId===currentUser.uid)&&saleDay(s)===today;
+ });
+
+ $("mSales").textContent=todaySales.length;
+
+ $("mAmount").textContent=money(
+  todaySales.reduce((a,s)=>a+(Number(s.total)||0),0)
+ );
+
+ $("mCustomers").textContent=customers.length;
+ $("mTarget").textContent=settings.dailyTarget||0;
+
+ $("announcement").textContent=settings.announcement||"No announcement";
+
+ const days=last30DateKeys();
+
+ const visibleSales=sales.filter(s=>
+  isAdmin||s.userId===currentUser.uid
+ );
+
+ const totals=days.map(day=>
+  visibleSales.filter(s=>saleDay(s)===day)
+   .reduce((a,s)=>a+(Number(s.total)||0),0)
+ );
+
+ if(typeof Chart==="undefined")return;
+
+ if(chart)chart.destroy();
+
+ chart=new Chart($("salesChart"),{
+  type:"bar",
+  data:{
+   labels:days.map(d=>d.slice(5)),
+   datasets:[{
+    label:"Daily Sales Rs",
+    data:totals,
+    borderRadius:5
+   }]
+  },
+  options:{
+   responsive:true,
+   plugins:{legend:{labels:{color:"#ddd"}}},
+   scales:{
+    x:{ticks:{color:"#9aacc5"}},
+    y:{beginAtZero:true,ticks:{color:"#9aacc5"}}
+   }
+  }
+ });
+}
+
+/* REPORTS - ROLE BASED SALES SCOPE */
+function generateReport(){
+ const from=$("reportFrom").value;
+ const to=$("reportTo").value;
+
+ if(from&&to&&from>to){
+  notify("Invalid date range.");
+  return;
+ }
+
+ /* Admin: all loaded sales.
+    Booker: only their own sales. */
+ const allowedSales=sales.filter(s=>{
+  if(!isAdmin&&s.userId!==currentUser.uid){
+   return false;
+  }
+  return true;
+ });
+
+ const list=allowedSales.filter(s=>{
+  const d=saleDay(s);
+  return(!from||d>=from)&&(!to||d<=to);
+ });
+
+ const amount=list.reduce(
+  (sum,s)=>sum+(Number(s.total)||0),0
+ );
+
+ const qty=list.reduce(
+  (sum,s)=>sum+(Number(s.quantity)||0),0
+ );
+
+ $("rCount").textContent=list.length;
+ $("rQty").textContent=qty;
+ $("rAmount").textContent=money(amount);
+ $("rAverage").textContent=
+  money(list.length?amount/list.length:0);
+
+ const groups={};
+
+ list.forEach(s=>{
+  const d=saleDay(s);
+
+  if(!groups[d]){
+   groups[d]={count:0,qty:0,total:0};
+  }
+
+  groups[d].count++;
+  groups[d].qty+=Number(s.quantity)||0;
+  groups[d].total+=Number(s.total)||0;
+ });
+
+ $("reportRows").innerHTML=
+  Object.keys(groups).sort().reverse().map(d=>`
+   <tr>
+    <td>${escapeHTML(d)}</td>
+    <td>${groups[d].count}</td>
+    <td>${groups[d].qty}</td>
+    <td>${money(groups[d].total)}</td>
+   </tr>
+  `).join("")||
+  '<tr><td colspan="4">No report data.</td></tr>';
+}
+
+$("runReport").onclick=generateReport;
+
+/* MEETINGS */
+function meetingBadge(m){
+ if(m.meetingType==="shared"||m.conductedByUid==="all"){
+  return '<span class="pill badge-shared">Shared</span>';
+ }
+
+ if(m.meetingType==="admin"||m.conductedByUid===ADMIN_UID){
+  return '<span class="pill badge-admin">Admin</span>';
+ }
+
+ return '<span class="pill badge-field">Field Update</span>';
+}
+
+function renderMeetings(){
+ $("meetingRows").innerHTML=meetings.map(m=>`
+ <div class="card">
+  <b>${escapeHTML(m.title)}</b>
+  ${meetingBadge(m)}
+  <p>${escapeHTML(m.notes)}</p>
+  <div class="muted">
+   ${escapeHTML(m.area||"")} ·
+   ${escapeHTML(m.bookerName||"")} ·
+   ${m.createdAt?localDate(timestampDate(m.createdAt)):""}
+  </div>
+ </div>`).join("")||'<p class="muted">No meetings yet.</p>';
+}
+
+$("meetingForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=e.submitter||$("meetingForm").querySelector("button");
+ setBusy(btn,true,"Saving...");
+
+ try{
+  const shared=isAdmin&&$("meetingShared").checked;
+
+  await db.collection("meetings").add({
+   title:$("meetingTitle").value.trim(),
+   area:$("meetingArea").value.trim(),
+   notes:$("meetingNotes").value.trim(),
+   bookerName:isAdmin?"Admin":(profile.name||currentUser.email),
+   conductedByUid:shared?"all":currentUser.uid,
+   meetingType:shared?"shared":(isAdmin?"admin":"field"),
+   createdByUid:currentUser.uid,
+   createdAt:serverTime()
+  });
+
+  e.target.reset();
+  await loadMeetings();
+  renderMeetings();
+  notify("Meeting saved.");
+
+ }catch(error){
+  showError(error);
+ }finally{
+  setBusy(btn,false);
+ }
+});
+
+/* TEAM MANAGEMENT */
+$("bookerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ if(!isAdmin)return notify("Admin only.");
+
+ const btn=e.submitter||$("bookerForm").querySelector("button");
+ setBusy(btn,true,"Creating...");
+
+ try{
+  await functions.httpsCallable("createBooker")({
+   name:$("bName").value.trim(),
+   email:$("bEmail").value.trim(),
+   password:$("bPassword").value,
+   phone:$("bPhone").value.trim()
+  });
+
+  e.target.reset();
+  await loadTeam();
+  renderTeam();
+  notify("Booker account created.");
+
+ }catch(error){
+  showError(error);
+ }finally{
+  setBusy(btn,false);
+ }
+});
+
+async function toggleBooker(uid,active){
+ if(!isAdmin)return notify("Admin only.");
+
+ if(!confirm(active?"Activate this Booker?":"Deactivate this Booker?"))return;
+
+ try{
+  await functions.httpsCallable("setBookerStatus")({uid,active});
+  await loadTeam();
+  renderTeam();
+  notify(active?"Booker activated.":"Booker deactivated.");
+ }catch(error){
+  showError(error);
+ }
+}
+window.toggleBooker=toggleBooker;
+
+function renderTeam(){
+ if(!isAdmin)return;
+
+ $("teamRows").innerHTML=team.map(u=>`
+ <tr>
+  <td>${escapeHTML(u.name)}</td>
+  <td>${escapeHTML(u.email)}</td>
+  <td>${escapeHTML(u.phone)}</td>
+  <td>${u.active?"Active":"Inactive"}</td>
+  <td>
+   <button class="${u.active?"danger":"success"}"
+    onclick="toggleBooker('${escapeHTML(u.id)}',${!u.active})">
+    ${u.active?"Deactivate":"Activate"}
+   </button>
+  </td>
+ </tr>`).join("")||'<tr><td colspan="5">No Bookers found.</td></tr>';
+}
+
+/* SETTINGS */
+function renderSettings(){
+ if(!isAdmin)return;
+
+ $("dailyTarget").value=settings.dailyTarget||0;
+ $("dailyAnnouncement").value=settings.announcement||"";
+}
+
+$("settingsForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!isAdmin)return;
+
+ const btn=e.submitter||$("settingsForm").querySelector("button");
+ setBusy(btn,true,"Saving...");
+
+ try{
+  const data={
+   dailyTarget:Number($("dailyTarget").value)||0,
+   announcement:$("dailyAnnouncement").value.trim(),
+   updatedBy:currentUser.uid,
+   updatedAt:serverTime()
+  };
+
+  await db.collection("settings").doc("general").set(data,{merge:true});
+
+  settings={
+   ...settings,
+   dailyTarget:data.dailyTarget,
+   announcement:data.announcement
+  };
+
+  renderDashboard();
+  notify("Settings saved.");
+
+ }catch(error){
+  showError(error);
+ }finally{
+  setBusy(btn,false);
+ }
+});
+
+/* JSON BACKUP */
+$("backupBtn").onclick=async()=>{
+ if(!isAdmin)return notify("Admin only.");
+
+ const btn=$("backupBtn");
+ setBusy(btn,true,"Preparing backup...");
+ $("backupStatus").textContent="Reading data...";
+
+ try{
+  const [allSales,allCustomers,allMeetings,allUsers,allSettings]=await Promise.all([
+   getDocs(db.collection("sales").orderBy("createdAt","desc").limit(10000)),
+   getDocs(db.collection("customers").orderBy("createdAt","desc").limit(10000)),
+   getDocs(db.collection("meetings").orderBy("createdAt","desc").limit(5000)),
+   getDocs(db.collection("users").orderBy("createdAt","desc").limit(2000)),
+   getDocs(db.collection("settings"))
+  ]);
+
+  const backup={
+   company:"KHR CHEMICALS (PVT) LTD",
+   application:"KHR LIVE SALES PRO V6.9",
+   exportedAt:new Date().toISOString(),
+   timezone:"Asia/Karachi",
+   sales:cleanData(allSales),
+   customers:cleanData(allCustomers),
+   meetings:cleanData(allMeetings),
+   users:cleanData(allUsers),
+   settings:cleanData(allSettings)
+  };
+
+  downloadFile(
+   "KHR-LIVE-SALES-BACKUP-"+localDate()+".json",
+   JSON.stringify(backup,null,2),
+   "application/json"
+  );
+
+  $("backupStatus").textContent="Backup downloaded successfully.";
+  notify("Backup downloaded.");
+
+ }catch(error){
+  $("backupStatus").textContent="Backup failed: "+error.message;
+  showError(error);
+ }finally{
+  setBusy(btn,false);
+ }
+};
+
+/* INITIAL */
+$("saleTotal").value="";
 </script>
 </body>
 </html>
